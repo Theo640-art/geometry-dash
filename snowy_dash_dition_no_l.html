@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Snowy Dash : Édition Noël</title>
+    <!-- Police rétro pixel-art style Undertale -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Styles personnalisés pour l'ambiance rétro Undertale / Noël */
+        :root {
+            --bg-dark: #060914;
+            --neon-blue: #4fc3f7;
+            --neon-gold: #ffd54f;
+            --neon-red: #ff5252;
+            --neon-green: #69f0ae;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            font-family: 'Press Start 2P', monospace;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pixel-text {
+            font-family: 'Press Start 2P', monospace;
+            text-shadow: 2px 2px 0px #000000;
+        }
+
+        .vt-text {
+            font-family: 'VT323', monospace;
+        }
+
+        /* Boîte de dialogue style Undertale */
+        .undertale-box {
+            background: rgba(5, 8, 18, 0.94);
+            border: 4px solid #ffffff;
+            box-shadow: 0 0 0 3px #000000, 0 0 25px rgba(79, 195, 247, 0.25);
+        }
+
+        /* Boutons rétro animés */
+        .retro-btn {
+            background: #0d1326;
+            border: 3px solid #ffffff;
+            color: #ffffff;
+            padding: 10px 18px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.72rem;
+            cursor: pointer;
+            transition: transform 0.08s, background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+            box-shadow: 0 4px 0 #1e293b;
+        }
+
+        .retro-btn:hover {
+            border-color: var(--neon-gold);
+            color: var(--neon-gold);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #1e293b, 0 0 12px rgba(255, 213, 79, 0.4);
+        }
+
+        .retro-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #1e293b;
+        }
+
+        .retro-btn.active-lvl {
+            background: #1a2a4a;
+            border-color: var(--neon-blue);
+            color: var(--neon-blue);
+            box-shadow: 0 0 14px rgba(79, 195, 247, 0.45);
+        }
+
+        .retro-btn-red {
+            border-color: var(--neon-red);
+            color: #ff8a80;
+        }
+        .retro-btn-red:hover {
+            background: var(--neon-red);
+            color: #ffffff;
+            border-color: #ffffff;
+            box-shadow: 0 0 16px rgba(255, 82, 82, 0.6);
+        }
+
+        .retro-btn-green {
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+        }
+        .retro-btn-green:hover {
+            background: #1b5e20;
+            color: #ffffff;
+            border-color: #ffffff;
+        }
+
+        /* Zone de jeu responsive */
+        #game-container {
+            position: relative;
+            width: 100%;
+            max-width: 1120px;
+            height: min(68vh, 520px);
+            border: 4px solid #ffffff;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #070b1a;
+            box-shadow: 0 0 35px rgba(79, 195, 247, 0.2), inset 0 0 40px rgba(0, 0, 0, 0.7);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Barre de progression style rétro */
+        .progress-track {
+            width: 100%;
+            max-width: 360px;
+            height: 14px;
+            border: 2px solid #ffffff;
+            background: #050814;
+            padding: 2px;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4fc3f7, #ffd54f, #69f0ae);
+            transition: width 0.05s linear;
+        }
+
+        /* Animation de clignotement subtil */
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 213, 79, 0.6)); }
+            50% { filter: drop-shadow(0 0 14px rgba(79, 195, 247, 0.9)); }
+        }
+        .title-glow {
+            animation: pulseGlow 2.4s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="px-2 sm:px-4">
+
+    <!-- BALISE AUDIO PRINCIPALE : place ton fichier "musique.mp3" dans le même dossier que ce fichier HTML -->
+    <audio id="bgMusic" src="musique.mp3" loop preload="auto"></audio>
+
+    <!-- EN-TÊTE : Titre & Contrôles Audio -->
+    <header class="w-full max-w-[1120px] flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-3">
+            <!-- Petit icône SVG cœur/étoile de Noël -->
+            <svg width="28" height="28" viewBox="0 0 16 16" class="title-glow shrink-0">
+                <path fill="#ff5252" d="M2 5h3V3h2v2h2V3h2v2h3v4h-2v2h-2v2H6v-2H4V9H2z"/>
+                <path fill="#ffffff" d="M4 4h8v2H4z"/>
+                <rect x="7" y="1" width="2" height="2" fill="#ffd54f"/>
+            </svg>
+            <div>
+                <h1 class="text-sm sm:text-lg text-white tracking-wide title-glow">SNOWY DASH</h1>
+                <p class="text-[0.55rem] sm:text-[0.65rem] text-sky-300 mt-0.5">ÉDITION NOËL • STYLE UNDERTALE</p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <!-- Bouton pour réessayer de charger musique.mp3 -->
+            <button id="btn-reload-mp3" class="retro-btn text-[0.58rem] sm:text-[0.65rem] py-2 px-3" title="Recharger musique.mp3">
+                ↻ MP3
+            </button>
+            <!-- Bouton de secours pour importer manuellement un fichier audio -->
+            <label for="audio-upload" class="retro-btn retro-btn-green flex items-center gap-1.5 text-[0.58rem] sm:text-[0.65rem] py-2 px-3">
+                <span>♫ IMPORTER MP3</span>
+                <input id="audio-upload" type="file" accept="audio/*" class="hidden">
+            </label>
+            <button id="btn-mute" class="retro-btn text-[0.58rem] sm:text-[0.65rem] py-2 px-3" title="Couper / Activer le son">
+                🔊 SON: ON
+            </button>
+        </div>
+    </header>
+
+    <!-- BARRE DE STATUT EN JEU -->
+    <div class="w-full max-w-[1120px] flex flex-wrap items-center justify-between gap-2 mb-2 text-[0.6rem] sm:text-[0.7rem]">
+        <div class="flex items-center gap-4">
+            <span id="hud-level" class="text-amber-300">NIV 1</span>
+            <span id="hud-attempts" class="text-slate-200">ESSAI 1</span>
+        </div>
+        <div class="flex items-center gap-2 flex-1 justify-center min-w-[160px]">
+            <div class="progress-track">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <span id="hud-percent" class="text-emerald-300 w-10 text-right">0%</span>
+        </div>
+        <div id="hud-track-name" class="text-[0.55rem] text-sky-300 truncate max-w-[200px]">
+            ♪ Chiptune Noël (145 BPM)
+        </div>
+    </div>
+
+    <!-- CONTENEUR DU JEU (CANVAS + ÉCRANS SUPERPOSÉS) -->
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- OVERLAY : MENU PRINCIPAL -->
+        <div id="menu-overlay" class="absolute inset-0 flex items-center justify-center p-3 bg-black/55 backdrop-blur-[2px] z-20">
+            <div class="undertale-box rounded-md p-4 sm:p-6 w-full max-w-xl text-center">
+                <p class="text-[0.6rem] text-amber-300 mb-2">* Une brise glaciale souffle sur le bureau...</p>
+                <h2 class="text-base sm:text-2xl text-white mb-2 title-glow">SNOWY DASH : NOËL</h2>
+                <p class="vt-text text-xl sm:text-2xl text-sky-200 mb-5">
+                    Saute au rythme de la musique et franchis les 3 niveaux !
+                </p>
+
+                <!-- Sélection des 3 niveaux -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5">
+                    <button class="retro-btn active-lvl text-left p-2.5" data-level="0">
+                        <div class="text-emerald-300 text-[0.6rem] mb-1">FACILE</div>
+                        <div class="text-[0.62rem] leading-relaxed">1. Forêt de Couveneige</div>
+                    </button>
+                    <button class="retro-btn text-left p-2.5" data-level="1">
+                        <div class="text-amber-300 text-[0.6rem] mb-1">MOYEN</div>
+                        <div class="text-[0.62rem] leading-relaxed">2. Usine de Jouets</div>
+                    </button>
+                    <button class="retro-btn text-left p-2.5" data-level="2">
+                        <div class="text-rose-400 text-[0.6rem] mb-1">DIFFICILE</div>
+                        <div class="text-[0.62rem] leading-relaxed">3. Défi du Préfet d'Hiver</div>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button id="btn-play" class="retro-btn retro-btn-red text-xs sm:text-sm px-6 py-3">
+                        ▶ JOUER
+                    </button>
+                </div>
+
+                <p class="vt-text text-lg text-slate-300 mt-4">
+                    Contrôles : [ESPACE] / [↑] / [CLIC] / [TACTILE] pour sauter
+                </p>
+            </div>
+        </div>
+
+        <!-- OVERLAY : VICTOIRE -->
+        <div id="victory-overlay" class="hidden absolute inset-0 flex items-center justify-center p-3 bg-black/60 backdrop-blur-[2px] z-20">
+            <div class="undertale-box rounded-md p-5 sm:p-7 w-full max-w-md text-center">
+                <div class="text-3xl mb-2">🎄✨</div>
+                <h2 class="text-lg sm:text-xl text-amber-300 mb-3">NIVEAU TERMINÉ !</h2>
+                <p id="victory-msg" class="vt-text text-2xl text-white mb-2">
+                    * Tu es rempli de DÉTERMINATION hivernale.
+                </p>
+                <p id="victory-stats" class="text-[0.65rem] text-sky-300 mb-6">
+                    Essais : 1
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button id="btn-retry-win" class="retro-btn">↺ REJOUER</button>
+                    <button id="btn-next-level" class="retro-btn retro-btn-green">NIVEAU SUIVANT ▶</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message Toast discret (remplace alert) -->
+        <div id="toast" class="hidden absolute top-3 left-1/2 -translate-x-1/2 undertale-box px-4 py-2 text-[0.6rem] text-amber-300 z-30 whitespace-nowrap">
+            Musique importée !
+        </div>
+    </div>
+
+    <!-- BARRE DE CONTRÔLES INFÉRIEURE (Pratique sur mobile & bureau) -->
+    <footer class="w-full max-w-[1120px] flex flex-wrap items-center justify-between gap-2 mt-2.5">
+        <div class="flex items-center gap-2">
+            <button id="btn-menu" class="retro-btn text-[0.58rem] py-2 px-3">☰ MENU</button>
+            <button id="btn-restart" class="retro-btn text-[0.58rem] py-2 px-3">↺ RECOMMENCER</button>
+        </div>
+        <div class="text-[0.55rem] text-slate-400 hidden sm:block">
+            Astuce : Maintiens la touche pour enchaîner les sauts !
+        </div>
+        <button id="btn-jump-mobile" class="retro-btn retro-btn-red text-[0.6rem] py-2 px-5 sm:hidden">
+            ▲ SAUTER
+        </button>
+    </footer>
+
+    <script>
+        /* =====================================================================
+         * CONFIGURATION AUDIO : LIEN DIRECT VERS TON MP3
+         * Place ton fichier MP3 nommé "musique.mp3" dans le même dossier que
+         * ce fichier HTML, OU remplace "musique.mp3" par l'URL directe de ton MP3.
+         * ===================================================================== */
+        const MUSIQUE_URL = "musique.mp3";
+
+        /* =====================================================================
+         * 1. SYSTÈME AUDIO : MP3 DIRECT (#bgMusic) + FALLBACK CHIPTUNE (145 BPM)
+         * ===================================================================== */
+        class AudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.isPlaying = false;
+                this.timerId = null;
+                this.step = 0;
+                this.tempo = 145; // BPM proche d'un niveau rythmique énergique
+
+                // Élément audio principal lié à musique.mp3
+                this.bgAudio = document.getElementById('bgMusic');
+                this.bgAudio.src = MUSIQUE_URL;
+                this.bgAudio.volume = 0.7;
+
+                this.mp3Ready = false;
+                this.useCustom = false;
+                this.customName = "";
+                this.onStatusChange = null;
+
+                // Détection automatique de la disponibilité de musique.mp3
+                this.bgAudio.addEventListener('canplaythrough', () => {
+                    if (!this.useCustom) {
+                        this.mp3Ready = true;
+                        this.notifyStatus(`♪ ${MUSIQUE_URL} connectée`);
+                    }
+                });
+
+                this.bgAudio.addEventListener('error', () => {
+                    if (!this.useCustom) {
+                        this.mp3Ready = false;
+                        this.notifyStatus("♪ Chiptune Noël (fallback)");
+                    }
+                });
+
+                // Mélodie festive inspirée d'Undertale (mode hiver/Snowdin + cloches)
+                // Fréquences en Hz (0 = silence)
+                this.melody = [
+                    // Mesure 1
+                    659.25, 0, 659.25, 659.25, 587.33, 0, 523.25, 0,
+            notifyStatus(text) {
+                if (typeof this.onStatusChange === 'function') {
+                    this.onStatusChange(text);
+                }
+            }
+
+            retryDefaultMp3() {
+                this.useCustom = false;
+                this.customName = "";
+                this.mp3Ready = false;
+                this.bgAudio.src = MUSIQUE_URL + "?t=" + Date.now();
+                this.bgAudio.load();
+                if (this.isPlaying && !this.muted) {
+                    this.stopMusic();
+                    this.startMusic();
+                }
+                this.notifyStatus(`↻ Chargement ${MUSIQUE_URL}...`);
+            }
+
+            loadCustomFile(file) {
+                const url = URL.createObjectURL(file);
+                this.bgAudio.pause();
+                this.bgAudio.src = url;
+                this.bgAudio.loop = true;
+                this.bgAudio.volume = this.muted ? 0 : 0.7;
+                this.useCustom = true;
+                this.mp3Ready = true;
+                this.customName = file.name.replace(/\.[^/.]+$/, "");
+                if (this.isPlaying && !this.muted) {
+                    this.stopMusic();
+                    this.startMusic();
+                }
+                this.notifyStatus(`♪ ${this.customName}`);
+                return this.customName;
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                if (this.bgAudio) {
+                    this.bgAudio.volume = this.muted ? 0 : 0.7;
+                }
+                return this.muted;
+            }
+
+            startMusic() {
+                this.ensureContext();
+                if (this.isPlaying) return;
+                this.isPlaying = true;
+
+                // Priorité 1 : jouer directement musique.mp3 ou le fichier importé
+                if (this.mp3Ready || this.useCustom) {
+                    this.bgAudio.currentTime = 0;
+                    this.bgAudio.volume = this.muted ? 0 : 0.7;
+                    this.bgAudio.play().catch(() => {
+                        // Si la lecture échoue (ex: fichier introuvable), bascule vers chiptune
+                        this.mp3Ready = false;
+                        this.notifyStatus("♪ Chiptune Noël (fallback)");
+                        this.startChiptuneLoop();
+                    });
+                    return;
+                }
+
+                // Priorité 2 : tentative directe sur MUSIQUE_URL puis fallback chiptune
+                this.bgAudio.volume = this.muted ? 0 : 0.7;
+                this.bgAudio.play().then(() => {
+                    this.mp3Ready = true;
+                    this.notifyStatus(`♪ ${MUSIQUE_URL} connectée`);
+                }).catch(() => {
+                    this.mp3Ready = false;
+                    this.notifyStatus("♪ Chiptune Noël (fallback)");
+                    this.startChiptuneLoop();
+                });
+            }
+
+            startChiptuneLoop() {
+                if (this.timerId) return;
+                this.step = 0;
+                const stepMs = (60 / this.tempo / 2) * 1000;
+                this.timerId = setInterval(() => {
+                    if (!this.isPlaying || this.muted || this.mp3Ready || this.useCustom) return;
+                    this.playStep(this.step);
+                    this.step = (this.step + 1) % this.melody.length;
+                }, stepMs);
+            }
+
+            stopMusic() {
+                this.isPlaying = false;
+                if (this.timerId) {
+                    clearInterval(this.timerId);
+                    this.timerId = null;
+                }
+                if (this.bgAudio) {
+                    this.bgAudio.pause();
+                }
+            }
+
+            playStep(idx) {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const mFreq = this.melody[idx];
+                const bFreq = this.bass[idx];
+
+                // Mélodie principale (carrée douce style Undertale + cloche celesta)
+                if (mFreq > 0) {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(mFreq, now);
+                    gain.gain.setValueAtTime(0.055, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.17);
+
+                    // Couche "clochette de Noël" une octave au-dessus
+                    if (idx % 2 === 0) {
+                        const bell = this.ctx.createOscillator();
+                        const bGain = this.ctx.createGain();
+                        bell.type = 'sine';
+                        bell.frequency.setValueAtTime(mFreq * 2, now);
+                        bGain.gain.setValueAtTime(0.03, now);
+                        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                        bell.connect(bGain);
+                        bGain.connect(this.ctx.destination);
+                        bell.start(now);
+                        bell.stop(now + 0.23);
+                    }
+                }
+
+                // Basse triangle
+                if (bFreq > 0) {
+                    const bassOsc = this.ctx.createOscillator();
+                    const bassGain = this.ctx.createGain();
+                    bassOsc.type = 'triangle';
+                    bassOsc.frequency.setValueAtTime(bFreq, now);
+                    bassGain.gain.setValueAtTime(0.11, now);
+                    bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                    bassOsc.connect(bassGain);
+                    bassGain.connect(this.ctx.destination);
+                    bassOsc.start(now);
+                    bassOsc.stop(now + 0.19);
+                }
+
+                // Grelots / Percussion légère sur les contretemps
+                if (idx % 2 === 1) {
+                    const noiseBuffer = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.04, this.ctx.sampleRate);
+                    const data = noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.5;
+                    const noise = this.ctx.createBufferSource();
+                    noise.buffer = noiseBuffer;
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'highpass';
+                    filter.frequency.value = 6500;
+                    const nGain = this.ctx.createGain();
+                    nGain.gain.setValueAtTime(0.035, now);
+                    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+                    noise.connect(filter);
+                    filter.connect(nGain);
+                    nGain.connect(this.ctx.destination);
+                    noise.start(now);
+                }
+            }
+
+            // Effets sonores rétro
+            sfxJump() {
+                if (this.muted) return;
+                this.ensureContext();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(280, now);
+                osc.frequency.exponentialRampToValueAtTime(620, now + 0.09);
+                gain.gain.setValueAtTime(0.07, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.11);
+            }
+
+            sfxPad() {
+                if (this.muted) return;
+                this.ensureContext();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(420, now);
+                osc.frequency.exponentialRampToValueAtTime(1040, now + 0.14);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.16);
+            }
+
+            sfxCrash() {
+                if (this.muted) return;
+                this.ensureContext();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.exponentialRampToValueAtTime(45, now + 0.25);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.27);
+            }
+
+            sfxWin() {
+                if (this.muted) return;
+                this.ensureContext();
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, i) => {
+                    const now = this.ctx.currentTime + i * 0.09;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.29);
+                });
+            }
+        }
+
+        const audio = new AudioEngine();
+
+        /* =====================================================================
+         * 2. DÉFINITION DES 3 NIVEAUX
+         *    Chaque obstacle est placé en unités de grille (GRID = 44px)
+         *    Types : 'spike', 'block', 'pad' (tremplin doré), 'orb' (orbe bleu)
+         * ===================================================================== */
+        const GRID = 44;
+
+        const LEVELS = [
+            {
+                name: "1. Forêt de Couveneige",
+                shortName: "NIV 1 : FORÊT",
+                difficulty: "FACILE",
+                speed: 330,
+                length: 92, // en cases
+                skyTop: "#060a1f",
+                skyBottom: "#14274e",
+                groundColor: "#0e1a36",
+                groundTop: "#d9f2ff",
+                treeColor: "#0b2239",
+                accent: "#4fc3f7",
+                obstacles: [
+                    // Introduction douce
+                    { x: 14, y: 0, type: 'spike' },
+                    { x: 22, y: 0, type: 'spike' },
+                    { x: 29, y: 0, type: 'block' },
+                    { x: 30, y: 0, type: 'block' },
+                    { x: 37, y: 0, type: 'spike' },
+                    { x: 38, y: 0, type: 'spike' },
+                    // Petites marches cadeaux
+                    { x: 45, y: 0, type: 'block' },
+                    { x: 48, y: 1, type: 'block' },
+                    { x: 51, y: 1, type: 'block' },
+                    { x: 55, y: 0, type: 'spike' },
+                    // Tremplin de Noël !
+                    { x: 61, y: 0, type: 'pad' },
+                    { x: 64, y: 0, type: 'spike' },
+                    { x: 65, y: 0, type: 'spike' },
+                    { x: 71, y: 0, type: 'block' },
+                    { x: 72, y: 1, type: 'block' },
+                    { x: 76, y: 0, type: 'spike' },
+                    { x: 82, y: 0, type: 'spike' },
+                    { x: 83, y: 0, type: 'spike' }
+                ]
+            },
+            {
+                name: "2. Usine de Jouets",
+                shortName: "NIV 2 : USINE",
+                difficulty: "MOYEN",
+                speed: 395,
+                length: 112,
+                skyTop: "#1c0812",
+                skyBottom: "#3d1220",
+                groundColor: "#240a14",
+                groundTop: "#ffebee",
+                treeColor: "#2b0d17",
+                accent: "#ff5252",
+                obstacles: [
+                    { x: 13, y: 0, type: 'spike' },
+                    { x: 14, y: 0, type: 'spike' },
+                    { x: 21, y: 0, type: 'block' },
+                    { x: 24, y: 0, type: 'spike' },
+                    { x: 28, y: 0, type: 'pad' },
+                    { x: 31, y: 0, type: 'spike' },
+                    { x: 32, y: 0, type: 'spike' },
+                    { x: 33, y: 0, type: 'spike' },
+                    { x: 38, y: 0, type: 'block' },
+                    { x: 40, y: 1, type: 'block' },
+                    { x: 42, y: 2, type: 'block' },
+                    { x: 46, y: 0, type: 'spike' },
+                    { x: 47, y: 0, type: 'spike' },
+                    // Double plateforme
+                    { x: 52, y: 0, type: 'block' },
+                    { x: 53, y: 0, type: 'block' },
+                    { x: 54, y: 1, type: 'spike' },
+                    { x: 58, y: 0, type: 'pad' },
+                    { x: 63, y: 1, type: 'block' },
+                    { x: 64, y: 1, type: 'block' },
+                    { x: 69, y: 0, type: 'spike' },
+                    { x: 70, y: 0, type: 'spike' },
+                    { x: 75, y: 0, type: 'block' },
+                    { x: 77, y: 1, type: 'orb' },
+                    { x: 80, y: 0, type: 'spike' },
+                    { x: 81, y: 0, type: 'spike' },
+                    { x: 85, y: 0, type: 'block' },
+                    { x: 88, y: 0, type: 'block' },
+                    { x: 91, y: 0, type: 'block' },
+                    { x: 96, y: 0, type: 'spike' },
+                    { x: 97, y: 0, type: 'spike' },
+                    { x: 102, y: 0, type: 'pad' },
+                    { x: 105, y: 0, type: 'spike' },
+                    { x: 106, y: 0, type: 'spike' }
+                ]
+            },
+            {
+                name: "3. Défi du Préfet d'Hiver",
+                shortName: "NIV 3 : PRÉFET",
+                difficulty: "DIFFICILE",
+                speed: 455,
+                length: 128,
+                skyTop: "#03050d",
+                skyBottom: "#0a1c3a",
+                groundColor: "#061024",
+                groundTop: "#ffd54f",
+                treeColor: "#07152e",
+                accent: "#ffd54f",
+                obstacles: [
+                    { x: 13, y: 0, type: 'spike' },
+                    { x: 14, y: 0, type: 'spike' },
+                    { x: 19, y: 0, type: 'block' },
+                    { x: 22, y: 0, type: 'spike' },
+                    { x: 23, y: 0, type: 'spike' },
+                    { x: 27, y: 0, type: 'pad' },
+                    { x: 30, y: 0, type: 'spike' },
+                    { x: 31, y: 0, type: 'spike' },
+                    { x: 32, y: 0, type: 'spike' },
+                    { x: 37, y: 0, type: 'block' },
+                    { x: 39, y: 1, type: 'block' },
+                    { x: 41, y: 2, type: 'block' },
+                    { x: 45, y: 2, type: 'block' },
+                    { x: 46, y: 2, type: 'block' },
+                    { x: 50, y: 0, type: 'spike' },
+                    { x: 51, y: 0, type: 'spike' },
+                    { x: 55, y: 0, type: 'orb' },
+                    { x: 58, y: 0, type: 'spike' },
+                    { x: 59, y: 0, type: 'spike' },
+                    { x: 64, y: 0, type: 'block' },
+                    { x: 66, y: 1, type: 'block' },
+                    { x: 68, y: 0, type: 'pad' },
+                    { x: 72, y: 1, type: 'block' },
+                    { x: 73, y: 1, type: 'block' },
+                    { x: 76, y: 0, type: 'spike' },
+                    { x: 77, y: 0, type: 'spike' },
+                    { x: 78, y: 0, type: 'spike' },
+                    { x: 83, y: 0, type: 'block' },
+                    { x: 85, y: 1, type: 'orb' },
+                    { x: 89, y: 0, type: 'spike' },
+                    { x: 90, y: 0, type: 'spike' },
+                    { x: 94, y: 0, type: 'block' },
+                    { x: 96, y: 1, type: 'block' },
+                    { x: 99, y: 2, type: 'block' },
+                    { x: 103, y: 0, type: 'pad' },
+                    { x: 107, y: 0, type: 'spike' },
+                    { x: 108, y: 0, type: 'spike' },
+                    { x: 113, y: 0, type: 'block' },
+                    { x: 116, y: 0, type: 'spike' },
+                    { x: 117, y: 0, type: 'spike' },
+                    { x: 121, y: 0, type: 'pad' }
+                ]
+            }
+        ];
+
+        /* =====================================================================
+         * 3. MOTEUR DU JEU & RENDU CANVAS
+         * ===================================================================== */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('game-container');
+
+        const menuOverlay = document.getElementById('menu-overlay');
+        const victoryOverlay = document.getElementById('victory-overlay');
+        const hudLevel = document.getElementById('hud-level');
+        const hudAttempts = document.getElementById('hud-attempts');
+        const hudPercent = document.getElementById('hud-percent');
+        const hudTrackName = document.getElementById('hud-track-name');
+        const progressFill = document.getElementById('progress-fill');
+        const toastEl = document.getElementById('toast');
+
+        // Mise à jour en direct du statut audio dans le HUD
+        audio.onStatusChange = (statusText) => {
+            hudTrackName.textContent = statusText;
+        };
+
+        let width = 960;
+        let height = 460;
+        let groundY = 365;
+
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = rect.width;
+            height = rect.height;
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            groundY = Math.floor(height * 0.78);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // État global
+        let state = 'MENU'; // 'MENU' | 'PLAYING' | 'DEAD' | 'VICTORY'
+        let currentLevelIdx = 0;
+        let attempts = 1;
+        let cameraX = 0;
+        let deathTimer = 0;
+        let jumpPressed = false;
+        let jumpJustPressed = false;
+        let lastTime = 0;
+        let bgTime = 0;
+
+        // Joueur (cube festif avec bonnet de Noël)
+        const player = {
+            x: 150,
+            y: 0,
+            size: 34,
+            vy: 0,
+            rotation: 0,
+            grounded: true,
+            gravity: 2150,
+            jumpVel: -700,
+            padVel: -930,
+            usedOrbs: new Set()
+        };
+
+        // Décors : étoiles, flocons de neige, particules d'explosion et confettis
+        const stars = Array.from({ length: 48 }, () => ({
+            x: Math.random(),
+            y: Math.random() * 0.65,
+            size: Math.random() < 0.3 ? 3 : 2,
+            phase: Math.random() * Math.PI * 2
+        }));
+
+        const snowflakes = Array.from({ length: 55 }, () => ({
+            x: Math.random() * 1200,
+            y: Math.random() * 600,
+            r: 1.5 + Math.random() * 2.5,
+            vy: 35 + Math.random() * 55,
+            vx: -15 - Math.random() * 25
+        }));
+
+        let particles = [];
+
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.remove('hidden');
+            clearTimeout(toastEl._t);
+            toastEl._t = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+        }
+
+        function spawnParticles(x, y, color, count = 18, isConfetti = false) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = isConfetti ? (90 + Math.random() * 260) : (80 + Math.random() * 320);
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - (isConfetti ? 180 : 120),
+                    size: isConfetti ? (5 + Math.random() * 5) : (4 + Math.random() * 5),
+                    color: isConfetti
+                        ? ['#ff5252', '#ffd54f', '#69f0ae', '#4fc3f7', '#ffffff'][i % 5]
+                        : color,
+                    life: 0.7 + Math.random() * 0.6,
+                    maxLife: 1.0
+                });
+            }
+        }
+
+        function resetPlayer(keepAttempts = true) {
+            cameraX = 0;
+            player.y = groundY - player.size;
+            player.vy = 0;
+            player.rotation = 0;
+            player.grounded = true;
+            player.usedOrbs.clear();
+            if (!keepAttempts) attempts = 1;
+            updateHUD();
+        }
+
+        function startLevel(idx, keepAttempts = false) {
+            currentLevelIdx = idx;
+            resetPlayer(keepAttempts);
+            state = 'PLAYING';
+            menuOverlay.classList.add('hidden');
+            victoryOverlay.classList.add('hidden');
+            audio.startMusic();
+            updateHUD();
+        }
+
+        function crashPlayer() {
+            if (state !== 'PLAYING') return;
+            state = 'DEAD';
+            deathTimer = 0.52;
+            audio.sfxCrash();
+            spawnParticles(player.x + player.size / 2, player.y + player.size / 2, '#ff5252', 22, false);
+            spawnParticles(player.x + player.size / 2, player.y + player.size / 2, '#ffffff', 12, false);
+        }
+
+        function winLevel() {
+            if (state !== 'PLAYING') return;
+            state = 'VICTORY';
+            audio.sfxWin();
+            spawnParticles(width * 0.5, height * 0.4, '#ffd54f', 50, true);
+            document.getElementById('victory-stats').textContent = `Essais : ${attempts}`;
+            const nextBtn = document.getElementById('btn-next-level');
+            if (currentLevelIdx < LEVELS.length - 1) {
+                nextBtn.classList.remove('hidden');
+                nextBtn.textContent = "NIVEAU SUIVANT ▶";
+                document.getElementById('victory-msg').textContent = "* Tu es rempli de DÉTERMINATION hivernale.";
+            } else {
+                nextBtn.classList.add('hidden');
+                document.getElementById('victory-msg').textContent = "* BRAVO ! Tu as vaincu le Préfet d'Hiver !";
+            }
+            victoryOverlay.classList.remove('hidden');
+        }
+
+        function updateHUD() {
+            const lvl = LEVELS[currentLevelIdx];
+            hudLevel.textContent = lvl.shortName;
+            hudAttempts.textContent = `ESSAI ${attempts}`;
+            const totalPx = lvl.length * GRID;
+            const pct = Math.min(100, Math.max(0, Math.floor((cameraX / totalPx) * 100)));
+            hudPercent.textContent = `${pct}%`;
+            progressFill.style.width = `${pct}%`;
+        }
+
+        /* =====================================================================
+         * 4. BOUCLE DE PHYSIQUE & COLLISIONS
+         * ===================================================================== */
+        function update(dt) {
+            bgTime += dt;
+
+            // Flocons de neige continus
+            for (const s of snowflakes) {
+                s.x += s.vx * dt;
+                s.y += s.vy * dt;
+                if (s.y > height) { s.y = -5; s.x = Math.random() * width; }
+                if (s.x < -10) { s.x = width + 10; }
+            }
+
+            // Particules
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 650 * dt;
+                p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            if (state === 'DEAD') {
+                deathTimer -= dt;
+                if (deathTimer <= 0) {
+                    attempts++;
+                    resetPlayer(true);
+                    state = 'PLAYING';
+                }
+                return;
+            }
+
+            if (state !== 'PLAYING') {
+                jumpJustPressed = false;
+                return;
+            }
+
+            const lvl = LEVELS[currentLevelIdx];
+            cameraX += lvl.speed * dt;
+
+            // Saut si au sol
+            if (player.grounded && (jumpPressed || jumpJustPressed)) {
+                player.vy = player.jumpVel;
+                player.grounded = false;
+                audio.sfxJump();
+            }
+
+            // Gravité
+            player.vy += player.gravity * dt;
+            player.y += player.vy * dt;
+
+            // Sol principal
+            if (player.y + player.size >= groundY) {
+                player.y = groundY - player.size;
+                player.vy = 0;
+                player.grounded = true;
+            } else {
+                player.grounded = false;
+            }
+
+            // Rotation fluide du cube
+            if (!player.grounded) {
+                player.rotation += 7.4 * dt;
+            } else {
+                // Réalignement propre à 90°
+                const snap = Math.round(player.rotation / (Math.PI / 2)) * (Math.PI / 2);
+                player.rotation += (snap - player.rotation) * Math.min(1, dt * 18);
+            }
+
+            // Hitbox joueur (légèrement indulgente pour le plaisir de jeu)
+            const px = player.x + 5;
+            const py = player.y + 4;
+            const pw = player.size - 10;
+            const ph = player.size - 6;
+
+            // Collisions avec les obstacles du niveau
+            for (let i = 0; i < lvl.obstacles.length; i++) {
+                const ob = lvl.obstacles[i];
+                const ox = ob.x * GRID - cameraX + player.x;
+                const oy = groundY - (ob.y + 1) * GRID;
+
+                // Hors écran : ignorer
+                if (ox > width + 80 || ox + GRID < -80) continue;
+
+                if (ob.type === 'spike') {
+                    // Hitbox triangulaire simplifiée (centrée et indulgente)
+                    const sx = ox + 11;
+                    const sy = oy + 14;
+                    const sw = GRID - 22;
+                    const sh = GRID - 14;
+                    if (px < sx + sw && px + pw > sx && py < sy + sh && py + ph > sy) {
+                        crashPlayer();
+                        return;
+                    }
+                } else if (ob.type === 'block') {
+                    if (px < ox + GRID && px + pw > ox && py < oy + GRID && py + ph > oy) {
+                        // Atterrissage sur le dessus du bloc
+                        const prevBottom = (player.y - player.vy * dt) + player.size;
+                        if (prevBottom <= oy + 14 && player.vy >= 0) {
+                            player.y = oy - player.size;
+                            player.vy = 0;
+                            player.grounded = true;
+                        } else {
+                            crashPlayer();
+                            return;
+                        }
+                    }
+                } else if (ob.type === 'pad') {
+                    const padY = oy + GRID - 12;
+                    if (px < ox + GRID - 4 && px + pw > ox + 4 && py + ph >= padY && py <= oy + GRID) {
+                        player.vy = player.padVel;
+                        player.grounded = false;
+                        audio.sfxPad();
+                        spawnParticles(ox + GRID / 2, padY, '#ffd54f', 10, false);
+                    }
+                } else if (ob.type === 'orb') {
+                    const cx = ox + GRID / 2;
+                    const cy = oy + GRID / 2;
+                    const dist = Math.hypot((player.x + player.size / 2) - cx, (player.y + player.size / 2) - cy);
+                    if (dist < 42 && (jumpJustPressed || jumpPressed) && !player.usedOrbs.has(i)) {
+                        player.usedOrbs.add(i);
+                        player.vy = player.jumpVel * 1.05;
+                        player.grounded = false;
+                        audio.sfxPad();
+                        spawnParticles(cx, cy, '#4fc3f7', 12, false);
+                    }
+                }
+            }
+
+            // Fin du niveau (portail de Noël)
+            if (cameraX >= lvl.length * GRID) {
+                winLevel();
+            }
+
+            jumpJustPressed = false;
+            updateHUD();
+        }
+
+        /* =====================================================================
+         * 5. RENDU GRAPHIQUE PIXEL-ART NOËL / UNDERTALE
+         * ===================================================================== */
+        function draw() {
+            const lvl = LEVELS[currentLevelIdx];
+
+            // Ciel nocturne hivernal en dégradé
+            const grad = ctx.createLinearGradient(0, 0, 0, groundY);
+            grad.addColorStop(0, lvl.skyTop);
+            grad.addColorStop(1, lvl.skyBottom);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, height);
+
+            // Étoiles scintillantes
+            for (const st of stars) {
+                const alpha = 0.4 + 0.6 * Math.abs(Math.sin(bgTime * 2 + st.phase));
+                ctx.fillStyle = `rgba(255, 255, 235, ${alpha.toFixed(2)})`;
+                ctx.fillRect(st.x * width, st.y * height, st.size, st.size);
+            }
+
+            // Sapins de Noël en parallaxe
+            ctx.fillStyle = lvl.treeColor;
+            const treeSpacing = 140;
+            const offset = -(cameraX * 0.25) % treeSpacing;
+            for (let tx = offset - treeSpacing; tx < width + treeSpacing; tx += treeSpacing) {
+                const base = groundY;
+                ctx.beginPath();
+                ctx.moveTo(tx + 40, base - 145);
+                ctx.lineTo(tx, base);
+                ctx.lineTo(tx + 80, base);
+                ctx.closePath();
+                ctx.fill();
+                // Neige au sommet du sapin
+                ctx.fillStyle = 'rgba(220, 242, 255, 0.25)';
+                ctx.beginPath();
+                ctx.moveTo(tx + 40, base - 145);
+                ctx.lineTo(tx + 24, base - 90);
+                ctx.lineTo(tx + 56, base - 90);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = lvl.treeColor;
+            }
+
+            // Sol enneigé
+            ctx.fillStyle = lvl.groundColor;
+            ctx.fillRect(0, groundY, width, height - groundY);
+            ctx.fillStyle = lvl.groundTop;
+            ctx.fillRect(0, groundY, width, 6);
+
+            // Lignes de grille style Geometry Dash au sol
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+            ctx.lineWidth = 2;
+            const gridOffset = -(cameraX % GRID);
+            for (let gx = gridOffset; gx < width; gx += GRID) {
+                ctx.beginPath();
+                ctx.moveTo(gx, groundY + 6);
+                ctx.lineTo(gx, height);
+                ctx.stroke();
+            }
+
+            // Obstacles
+            for (const ob of lvl.obstacles) {
+                const ox = ob.x * GRID - cameraX + player.x;
+                const oy = groundY - (ob.y + 1) * GRID;
+                if (ox > width + 60 || ox + GRID < -60) continue;
+
+                if (ob.type === 'spike') {
+                    // Pic en forme de stalactite / sucre d'orge pointu
+                    ctx.fillStyle = lvl.accent;
+                    ctx.beginPath();
+                    ctx.moveTo(ox + GRID / 2, oy + 4);
+                    ctx.lineTo(ox + GRID - 4, oy + GRID);
+                    ctx.lineTo(ox + 4, oy + GRID);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                } else if (ob.type === 'block') {
+                    // Bloc cadeau de Noël
+                    ctx.fillStyle = currentLevelIdx === 1 ? '#b71c1c' : '#102a43';
+                    ctx.fillRect(ox, oy, GRID, GRID);
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(ox + 1, oy + 1, GRID - 2, GRID - 2);
+                    // Ruban doré / rouge
+                    ctx.fillStyle = lvl.accent;
+                    ctx.fillRect(ox + GRID / 2 - 4, oy + 2, 8, GRID - 4);
+                    ctx.fillRect(ox + 2, oy + GRID / 2 - 4, GRID - 4, 8);
+                } else if (ob.type === 'pad') {
+                    // Tremplin lumineux doré
+                    ctx.fillStyle = '#ffd54f';
+                    ctx.fillRect(ox + 4, oy + GRID - 12, GRID - 8, 12);
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(ox + 4, oy + GRID - 12, GRID - 8, 12);
+                } else if (ob.type === 'orb') {
+                    // Orbe de saut flottant
+                    const cx = ox + GRID / 2;
+                    const cy = oy + GRID / 2 + Math.sin(bgTime * 6) * 4;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+                    ctx.fillStyle = '#4fc3f7';
+                    ctx.fill();
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.stroke();
+                }
+            }
+
+            // Portail d'arrivée (Étoile de Noël géante)
+            const finishX = lvl.length * GRID - cameraX + player.x;
+            if (finishX < width + 100) {
+                ctx.fillStyle = 'rgba(255, 213, 79, 0.25)';
+                ctx.fillRect(finishX, 0, 24, groundY);
+                ctx.fillStyle = '#ffd54f';
+                ctx.fillRect(finishX + 8, 0, 8, groundY);
+            }
+
+            // Joueur (Cube avec cœur Undertale + bonnet de Noël)
+            if (state !== 'DEAD') {
+                ctx.save();
+                ctx.translate(player.x + player.size / 2, player.y + player.size / 2);
+                ctx.rotate(player.rotation);
+                const half = player.size / 2;
+
+                // Corps du cube
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(-half, -half, player.size, player.size);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(-half, -half, player.size, player.size);
+
+                // Petit cœur rouge style Undertale au centre
+                ctx.fillStyle = '#ff5252';
+                ctx.fillRect(-7, -5, 6, 6);
+                ctx.fillRect(1, -5, 6, 6);
+                ctx.fillRect(-5, 0, 10, 5);
+                ctx.fillRect(-2, 4, 4, 3);
+
+                // Bonnet de Noël
+                ctx.fillStyle = '#ff5252';
+                ctx.beginPath();
+                ctx.moveTo(-half + 2, -half);
+                ctx.lineTo(half - 2, -half);
+                ctx.lineTo(-half + 10, -half - 14);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(-half, -half - 4, player.size, 5);
+                ctx.beginPath();
+                ctx.arc(-half + 10, -half - 14, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            // Particules d'explosion / confettis
+            for (const p of particles) {
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+            }
+            ctx.globalAlpha = 1;
+
+            // Flocons de neige au premier plan
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            for (const s of snowflakes) {
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function loop(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+            lastTime = timestamp;
+            update(dt);
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        /* =====================================================================
+         * 6. ÉVÉNEMENTS CLAVIER, SOURIS, TACTILE & BOUTONS UI
+         * ===================================================================== */
+        function pressJump() {
+            jumpPressed = true;
+            jumpJustPressed = true;
+        }
+        function releaseJump() {
+            jumpPressed = false;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                e.preventDefault();
+                if (!e.repeat) pressJump();
+            }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                releaseJump();
+            }
+        });
+
+        // Clic / tactile sur le canvas
+        canvas.addEventListener('mousedown', (e) => { e.preventDefault(); pressJump(); });
+        window.addEventListener('mouseup', releaseJump);
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); pressJump(); }, { passive: false });
+        canvas.addEventListener('touchend', (e) => { e.preventDefault(); releaseJump(); }, { passive: false });
+
+        // Bouton mobile sauter
+        const btnJumpMobile = document.getElementById('btn-jump-mobile');
+        btnJumpMobile.addEventListener('touchstart', (e) => { e.preventDefault(); pressJump(); }, { passive: false });
+        btnJumpMobile.addEventListener('touchend', releaseJump);
+        btnJumpMobile.addEventListener('mousedown', pressJump);
+        btnJumpMobile.addEventListener('mouseup', releaseJump);
+
+        // Sélection du niveau dans le menu
+        document.querySelectorAll('[data-level]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-level]').forEach(b => b.classList.remove('active-lvl'));
+                btn.classList.add('active-lvl');
+                currentLevelIdx = parseInt(btn.getAttribute('data-level'), 10);
+                updateHUD();
+            });
+        });
+
+        // Boutons principaux
+        document.getElementById('btn-play').addEventListener('click', () => startLevel(currentLevelIdx, false));
+        document.getElementById('btn-restart').addEventListener('click', () => startLevel(currentLevelIdx, false));
+        document.getElementById('btn-retry-win').addEventListener('click', () => startLevel(currentLevelIdx, false));
+        document.getElementById('btn-next-level').addEventListener('click', () => {
+            if (currentLevelIdx < LEVELS.length - 1) {
+                startLevel(currentLevelIdx + 1, false);
+            }
+        });
+        document.getElementById('btn-menu').addEventListener('click', () => {
+            state = 'MENU';
+            audio.stopMusic();
+            victoryOverlay.classList.add('hidden');
+            menuOverlay.classList.remove('hidden');
+        });
+
+        // Contrôle Son ON/OFF
+        const btnMute = document.getElementById('btn-mute');
+        btnMute.addEventListener('click', () => {
+            const muted = audio.toggleMute();
+            btnMute.textContent = muted ? "🔇 SON: OFF" : "🔊 SON: ON";
+        });
+
+        // Bouton pour réessayer de charger musique.mp3
+        document.getElementById('btn-reload-mp3').addEventListener('click', () => {
+            audio.retryDefaultMp3();
+            showToast(`Tentative de chargement : ${MUSIQUE_URL}`);
+        });
+
+        // Importation d'un MP3 / WAV personnalisé
+        document.getElementById('audio-upload').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const name = audio.loadCustomFile(file);
+            hudTrackName.textContent = `♪ ${name}`;
+            showToast(`Musique chargée : ${name}`);
+        });
+
+        // Démarrage de la boucle de rendu
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
